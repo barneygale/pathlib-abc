@@ -1,6 +1,6 @@
 import posixpath
 
-from pathlib_abc import PathInfo, ReadablePath
+from pathlib_abc import PathInfo, ReadablePath, vfspath
 
 
 class MissingInfo(PathInfo):
@@ -66,7 +66,7 @@ class ZipPath(ReadablePath):
                 info = zip_file.filetree.resolve(zip_info.filename, create=True)
                 info.zip_info = zip_info
 
-    def __str__(self):
+    def __vfspath__(self):
         if not self._segments:
             return ''
         return self.parser.join(*self._segments)
@@ -76,9 +76,9 @@ class ZipPath(ReadablePath):
 
     @property
     def info(self):
-        return self.zip_file.filetree.resolve(str(self))
+        return self.zip_file.filetree.resolve(vfspath(self))
 
-    def __open_rb__(self, buffering=-1):
+    def __open_reader__(self):
         return self.zip_file.open(self.info.zip_info, 'r')
 
     def iterdir(self):
